@@ -3,7 +3,7 @@
 A radial/pie menu app launcher for the [COSMIC desktop environment](https://system76.com/cosmic) that mirrors your dock favorites and applets.
 
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)
-![Rust](https://img.shields.io/badge/rust-1.75%2B-orange.svg)
+![Rust](https://img.shields.io/badge/rust-1.93%2B-orange.svg)
 
 | Dark Theme | Light Theme |
 |:----------:|:-----------:|
@@ -66,7 +66,7 @@ sudo pacman -S wayland libxkbcommon openssl
 
 Note: Gesture detection uses the `evdev` crate which reads directly from `/dev/input/` - no libinput required.
 
-You'll also need the Rust toolchain (1.75 or later). Install via [rustup](https://rustup.rs/):
+You'll also need the Rust toolchain (1.93 or later). Install via [rustup](https://rustup.rs/):
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
