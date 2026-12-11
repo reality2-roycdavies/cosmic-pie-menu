@@ -58,7 +58,7 @@ pub fn describe() {
         "min": 100.0,
         "max": 600.0,
         "step": 50.0,
-        "unit": ""
+        "unit": "units"
     }));
 
     let schema = serde_json::json!({
@@ -96,7 +96,7 @@ pub fn describe() {
                         "min": 200.0,
                         "max": 1000.0,
                         "step": 50.0,
-                        "unit": ""
+                        "unit": "units"
                     },
                     {
                         "type": "toggle",
@@ -149,7 +149,7 @@ pub fn describe() {
                         "min": 50.0,
                         "max": 120.0,
                         "step": 5.0,
-                        "unit": ""
+                        "unit": "px"
                     },
                     {
                         "type": "slider",
@@ -165,11 +165,13 @@ pub fn describe() {
                         "type": "slider",
                         "key": "animation_speed",
                         "label": "Animation Speed",
-                        "value": config.animation_speed as f64,
-                        "min": 0.05,
-                        "max": 0.5,
-                        "step": 0.05,
-                        "unit": ""
+                        // Shown as a percentage: the share of the remaining
+                        // distance an icon covers each frame.
+                        "value": (config.animation_speed as f64 * 100.0).round(),
+                        "min": 5.0,
+                        "max": 50.0,
+                        "step": 5.0,
+                        "unit": "%"
                     }
                 ]
             }
@@ -283,7 +285,9 @@ pub fn set(key: &str, value: &str) {
             "animation_speed" => {
                 let v: f64 = serde_json::from_str(value)
                     .map_err(|e| format!("Invalid number: {e}"))?;
-                config.animation_speed = v as f32;
+                // A percentage; a value of 1 or less is the older fraction form.
+                let fraction = if v > 1.0 { v / 100.0 } else { v };
+                config.animation_speed = fraction.clamp(0.05, 0.5) as f32;
                 Ok("Updated animation speed")
             }
             _ => Err(format!("Unknown key: {key}")),
