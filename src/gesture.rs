@@ -323,6 +323,14 @@ fn find_mouse_paths() -> Vec<PathBuf> {
             Err(_) => continue,
         };
 
+        // Skip the virtual mice this program creates itself.
+        if device
+            .name()
+            .is_some_and(|n| n.starts_with(crate::mouse_proxy::VIRTUAL_DEVICE_PREFIX))
+        {
+            continue;
+        }
+
         if is_mouse_with_middle_button(&device) {
             println!(
                 "Found mouse with middle button: {} ({})",
@@ -713,7 +721,7 @@ fn gesture_loop(tx: Sender<GestureMessage>, config: SharedConfig) {
         .collect();
 
     // Initial mouse device scan (for middle-click trigger)
-    let mut mouse_devices: Vec<MouseDevice> = if current_cfg.middle_click_trigger {
+    let mut mouse_devices: Vec<MouseDevice> = if current_cfg.observe_middle_click() {
         find_mouse_paths()
             .iter()
             .filter_map(|p| {
@@ -725,8 +733,14 @@ fn gesture_loop(tx: Sender<GestureMessage>, config: SharedConfig) {
     } else {
         Vec::new()
     };
-    let mut current_middle_click = current_cfg.middle_click_trigger;
+    let mut current_middle_click = current_cfg.observe_middle_click();
     let mut last_mouse_scan = Instant::now();
+
+    // When the middle click is to be hidden from applications, the mice are
+    // grabbed and mirrored instead of merely observed.
+    let mut mouse_proxy = current_cfg
+        .intercept_middle_click()
+        .then(|| crate::mouse_proxy::MouseProxy::start(tx.clone(), find_mouse_paths));
 
     if devices.is_empty() && mouse_devices.is_empty() {
         eprintln!("No input devices available for gesture detection");
@@ -770,8 +784,18 @@ fn gesture_loop(tx: Sender<GestureMessage>, config: SharedConfig) {
             }
 
             // Check if middle-click setting changed
-            if new_cfg.middle_click_trigger != current_middle_click {
-                current_middle_click = new_cfg.middle_click_trigger;
+            if new_cfg.intercept_middle_click() != mouse_proxy.is_some() {
+                mouse_proxy = new_cfg
+                    .intercept_middle_click()
+                    .then(|| crate::mouse_proxy::MouseProxy::start(tx.clone(), find_mouse_paths));
+                println!(
+                    "Middle-click interception {}",
+                    if mouse_proxy.is_some() { "enabled" } else { "disabled" }
+                );
+            }
+
+            if new_cfg.observe_middle_click() != current_middle_click {
+                current_middle_click = new_cfg.observe_middle_click();
                 if current_middle_click {
                     println!("Middle-click trigger enabled, scanning for mice...");
                     mouse_devices = find_mouse_paths()

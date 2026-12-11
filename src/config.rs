@@ -86,6 +86,10 @@ pub struct PieMenuConfig {
     /// Trigger pie menu on middle mouse click
     #[serde(default)]
     pub middle_click_trigger: bool,
+    /// Keep the middle click from reaching applications (no paste) when it
+    /// opens the pie menu
+    #[serde(default = "default_true")]
+    pub suppress_middle_click: bool,
     /// Icon size in pixels
     #[serde(default = "default_icon_size")]
     pub icon_size: u16,
@@ -138,6 +142,7 @@ impl Default for PieMenuConfig {
             show_background: true,
             icon_only_highlight: false,
             middle_click_trigger: false,
+            suppress_middle_click: true,
             icon_size: 48,
             icon_spacing: 75.0,
             hover_offset: 25.0,
@@ -201,6 +206,20 @@ pub struct GestureConfig {
     pub swipe_right: SwipeAction,
     /// Trigger pie menu on middle mouse click
     pub middle_click_trigger: bool,
+    /// Swallow the middle click so applications do not also act on it
+    pub suppress_middle_click: bool,
+}
+
+impl GestureConfig {
+    /// Middle click opens the menu and is hidden from applications.
+    pub fn intercept_middle_click(&self) -> bool {
+        self.middle_click_trigger && self.suppress_middle_click
+    }
+
+    /// Middle click opens the menu but applications still see it.
+    pub fn observe_middle_click(&self) -> bool {
+        self.middle_click_trigger && !self.suppress_middle_click
+    }
 }
 
 impl Default for GestureConfig {
@@ -221,6 +240,7 @@ impl From<&PieMenuConfig> for GestureConfig {
             swipe_left: config.swipe_left,
             swipe_right: config.swipe_right,
             middle_click_trigger: config.middle_click_trigger,
+            suppress_middle_click: config.suppress_middle_click,
         }
     }
 }

@@ -1261,6 +1261,12 @@ impl CursorTracker {
             .width(Length::Fill)
             .height(Length::Fill);
 
+        // The pointer nudge normally reports the position within a few
+        // frames. Only dim the screen and ask for a mouse movement when that
+        // has not happened after a moment (no uinput access, for example).
+        let waiting_for_user = self.tick_count >= 12; // 12 x 50ms
+        let (hint_alpha, dim_alpha) = if waiting_for_user { (0.7, 0.3) } else { (0.0, 0.0) };
+
         // Add a centered instruction hint - place BEHIND the canvas so cursor works
         let instruction = container(
             Column::new()
@@ -1272,10 +1278,10 @@ impl CursorTracker {
         .height(Length::Fill)
         .align_x(Horizontal::Center)
         .align_y(Vertical::Center)
-        .style(|_theme| {
+        .style(move |_theme| {
             cosmic::iced::widget::container::Style {
-                text_color: Some(Color::from_rgba(1.0, 1.0, 1.0, 0.7)),
-                background: Some(cosmic::iced::Background::Color(Color::from_rgba(0.0, 0.0, 0.0, 0.3))),
+                text_color: Some(Color::from_rgba(1.0, 1.0, 1.0, hint_alpha)),
+                background: Some(cosmic::iced::Background::Color(Color::from_rgba(0.0, 0.0, 0.0, dim_alpha))),
                 ..Default::default()
             }
         });
@@ -1381,10 +1387,68 @@ fn tracker_style(_state: &CursorTracker, _theme: &Theme) -> cosmic::iced::theme:
     }
 }
 
+/// Makes the compositor report where the pointer is without the user having
+/// to move it.
+///
+/// A Wayland client is only told the pointer position once the pointer moves
+/// over one of its surfaces, so a freshly mapped overlay under a resting
+/// pointer hears nothing. This creates a virtual mouse through uinput and
+/// moves it one unit right and back again, repeatedly, until the tracker has
+/// its position and exits. The pointer ends up where it was.
+///
+/// Needs write access to /dev/uinput (the same "input" access the gesture
+/// detection uses). Without it this does nothing and the overlay waits for a
+/// real mouse movement, as before.
+fn nudge_pointer_until_captured() {
+    use evdev::uinput::VirtualDeviceBuilder;
+    use evdev::{AttributeSet, EventType, InputEvent, Key, RelativeAxisType};
+
+    // Set COSMIC_PIE_NO_NUDGE=1 to turn this off.
+    if std::env::var_os("COSMIC_PIE_NO_NUDGE").is_some() {
+        return;
+    }
+
+    std::thread::spawn(|| {
+        // A button is needed for the device to be recognised as a pointer.
+        // No middle button, so the click trigger does not pick it up.
+        let mut keys = AttributeSet::<Key>::new();
+        keys.insert(Key::BTN_LEFT);
+        let mut axes = AttributeSet::<RelativeAxisType>::new();
+        axes.insert(RelativeAxisType::REL_X);
+        axes.insert(RelativeAxisType::REL_Y);
+
+        let device = VirtualDeviceBuilder::new()
+            .and_then(|b| b.name("cosmic-pie-menu pointer nudge").with_keys(&keys))
+            .and_then(|b| b.with_relative_axes(&axes))
+            .and_then(|b| b.build());
+        let mut device = match device {
+            Ok(device) => device,
+            Err(e) => {
+                eprintln!("Pointer nudge unavailable ({e}); move the mouse to place the menu");
+                return;
+            }
+        };
+
+        let step = |value: i32| InputEvent::new(EventType::RELATIVE, RelativeAxisType::REL_X.0, value);
+
+        // The compositor needs a moment to adopt the new device, and the
+        // overlay a moment to appear, so keep nudging for a while. The
+        // process exits as soon as the position is captured.
+        for _ in 0..60 {
+            std::thread::sleep(Duration::from_millis(40));
+            if device.emit(&[step(1)]).is_err() || device.emit(&[step(-1)]).is_err() {
+                return;
+            }
+        }
+    });
+}
+
 /// Launch the pie menu with cursor tracking
 /// Shows an invisible full-screen overlay to capture cursor position first
 pub fn show_pie_menu_with_tracking(_apps: Vec<AppInfo>) {
     println!("Starting cursor tracking overlay...");
+
+    nudge_pointer_until_captured();
 
     let _ = cosmic::iced::daemon(CursorTracker::new, CursorTracker::update, CursorTracker::view)
         .subscription(CursorTracker::subscription)

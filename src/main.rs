@@ -12,6 +12,7 @@ mod applet;
 mod apps;
 mod config;
 mod gesture;
+mod mouse_proxy;
 mod pie_menu;
 mod settings;
 mod settings_cli;

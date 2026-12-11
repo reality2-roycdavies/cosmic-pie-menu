@@ -194,7 +194,7 @@ You can also add a keyboard shortcut to show the pie menu:
    - **Command**: `cosmic-pie-menu --track`
    - **Shortcut**: Your preferred key combo (e.g., `Super+Space` or `Ctrl+Alt+P`)
 
-The `--track` option briefly displays an invisible overlay to capture the cursor position, then shows the menu there.
+The `--track` option briefly displays an invisible overlay to capture the cursor position, then shows the menu there. You do not need to move the mouse (see [Cursor Position on Wayland](#cursor-position-on-wayland)).
 
 ## How It Works
 
@@ -297,15 +297,23 @@ This is intentional—it prevents malicious apps from tracking your mouse moveme
 
 ### How This Project Solves It
 
-**Gesture-based activation** (recommended): The four-finger tap gesture workflow naturally solves this:
-1. Tap triggers gesture detection (via evdev, not Wayland)
-2. A transparent full-screen overlay appears
-3. Move mouse to desired position (overlay captures this)
-4. Release to show menu at captured position
+When the menu is asked for at the cursor (gesture, middle click, or `--track`):
 
-**Keyboard shortcut with `--track`**: Uses a brief full-screen transparent overlay to capture cursor position before showing the menu.
+1. A transparent full-screen overlay appears. The compositor only tells an app where the pointer is once the pointer *moves* over its surface, so on its own the overlay would have to wait for you to move the mouse.
+2. The overlay therefore creates a virtual mouse (through `/dev/uinput`) and nudges the pointer one unit right and straight back. The pointer ends up where it was, but the compositor now reports its position.
+3. The menu opens at that position — about a quarter of a second after the trigger, without you touching the mouse.
+
+This needs write access to `/dev/uinput`, which the logged-in user has on most systemd distributions and which is the same kind of access the gesture detection needs. Without it the overlay falls back to the old behaviour: after a moment it dims the screen and asks you to move the mouse. Set `COSMIC_PIE_NO_NUDGE=1` to turn the nudge off.
 
 **Keyboard shortcut with `--pie`**: Opens menu centered on screen (predictable, no cursor tracking needed).
+
+## Middle-Click Trigger
+
+With **Middle Mouse Click** enabled in the settings, pressing the middle button opens the menu at the cursor.
+
+Normally the desktop would also act on that click — most noticeably by pasting the primary selection into the focused application. **Hide Middle Click from Apps** (on by default) prevents that: the applet takes exclusive hold of each mouse and passes everything except the middle button on through a virtual mouse, so applications never see the click. This needs write access to `/dev/uinput`. If the applet exits, the real mouse takes over again immediately.
+
+While this is on, the middle button does nothing else (no paste, no "open link in new tab"). Turn the option off to have the click reach applications as well as open the menu.
 
 ## Known Issues
 

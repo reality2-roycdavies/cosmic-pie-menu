@@ -57,6 +57,7 @@ pub enum Message {
     ShowBackgroundToggled(bool),
     IconOnlyHighlightToggled(bool),
     MiddleClickToggled(bool),
+    SuppressMiddleClickToggled(bool),
     ResetDefaults,
 }
 
@@ -125,6 +126,10 @@ pub fn update(state: &mut State, message: Message) {
         }
         Message::MiddleClickToggled(enabled) => {
             state.config.middle_click_trigger = enabled;
+            let _ = state.config.save();
+        }
+        Message::SuppressMiddleClickToggled(enabled) => {
+            state.config.suppress_middle_click = enabled;
             let _ = state.config.save();
         }
         Message::ResetDefaults => {
@@ -196,6 +201,13 @@ pub fn view(state: &State) -> Element<'_, Message> {
                 "Middle Mouse Click",
                 widget::toggler(state.config.middle_click_trigger)
                     .on_toggle(Message::MiddleClickToggled),
+            )
+        )
+        .add(
+            settings::item(
+                "Hide Middle Click from Apps (no paste)",
+                widget::toggler(state.config.suppress_middle_click)
+                    .on_toggle(Message::SuppressMiddleClickToggled),
             )
         );
 

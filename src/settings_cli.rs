@@ -103,6 +103,12 @@ pub fn describe() {
                         "key": "middle_click_trigger",
                         "label": "Middle Click Trigger",
                         "value": config.middle_click_trigger
+                    },
+                    {
+                        "type": "toggle",
+                        "key": "suppress_middle_click",
+                        "label": "Hide Middle Click from Apps (no paste)",
+                        "value": config.suppress_middle_click
                     }
                 ]
             },
@@ -213,6 +219,12 @@ pub fn set(key: &str, value: &str) {
                     .map_err(|e| format!("Invalid boolean: {e}"))?;
                 config.middle_click_trigger = v;
                 Ok("Updated middle click trigger")
+            }
+            "suppress_middle_click" => {
+                let v: bool = serde_json::from_str(value)
+                    .map_err(|e| format!("Invalid boolean: {e}"))?;
+                config.suppress_middle_click = v;
+                Ok("Updated middle click suppression")
             }
             "swipe_up" => {
                 let v: String = serde_json::from_str(value)
