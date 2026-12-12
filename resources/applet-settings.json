@@ -2,5 +2,9 @@
     "name": "Pie Menu",
     "icon": "io.github.reality2_roycdavies.cosmic-pie-menu-symbolic",
     "applet_id": "io.github.reality2_roycdavies.cosmic-pie-menu",
-    "settings_cmd": "cosmic-pie-menu --settings-standalone"
+    "settings_cmd": "cosmic-pie-menu --settings-standalone",
+    "protocol_version": 1,
+    "version": "0.6.1",
+    "developer": "Roy C. Davies",
+    "repository": "https://github.com/reality2-roycdavies/cosmic-pie-menu"
 }
