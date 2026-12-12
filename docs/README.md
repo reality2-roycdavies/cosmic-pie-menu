@@ -69,4 +69,4 @@ Unlike the previous projects, cosmic-pie-menu required:
 
 ## License
 
-This documentation is provided under the same GPL-3.0 license as the main project.
+This documentation is provided under the same MIT license as the main project.

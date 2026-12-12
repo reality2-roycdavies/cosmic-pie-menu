@@ -2,15 +2,15 @@
 
 A radial/pie menu app launcher for the [COSMIC desktop environment](https://system76.com/cosmic) that mirrors your dock favorites and applets.
 
-![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Rust](https://img.shields.io/badge/rust-1.93%2B-orange.svg)
 
 | Dark Theme | Light Theme |
 |:----------:|:-----------:|
 | ![Dark Theme](screenshots/dark-theme.png) | ![Light Theme](screenshots/light-theme.png) |
 
-![Pie Menu settings in cosmic-applet-settings hub](screenshots/settings-inline.png)
-*Pie Menu settings in the cosmic-applet-settings hub*
+![Pie Menu settings in COSMIC Extras](screenshots/settings-inline.png)
+*Pie Menu settings in COSMIC Extras*
 
 ## About This Project
 
@@ -92,22 +92,9 @@ Or **log out and back in** for the change to take effect permanently.
 
 Without input group membership, the panel applet will still work but gesture detection will be disabled.
 
-### From Release (Recommended)
+### Installation options
 
-Download the latest pre-built binary from [GitHub Releases](https://github.com/reality2-roycdavies/cosmic-pie-menu/releases):
-
-```bash
-# Download latest release
-wget https://github.com/reality2-roycdavies/cosmic-pie-menu/releases/latest/download/cosmic-pie-menu
-
-# Make executable and install
-chmod +x cosmic-pie-menu
-sudo mv cosmic-pie-menu /usr/local/bin/
-
-# Or install to user directory
-mkdir -p ~/.local/bin
-mv cosmic-pie-menu ~/.local/bin/
-```
+For the panel applet, icons and COSMIC Extras registration, follow the source installation below. If you only need the executable, check [GitHub Releases](https://github.com/reality2-roycdavies/cosmic-pie-menu/releases) for a binary compatible with your system.
 
 ### From Source
 
@@ -380,11 +367,11 @@ The iterative development process demonstrated effective human-AI collaboration:
 
 ## Related COSMIC Applets
 
-This is part of a suite of custom applets for the COSMIC desktop, configurable via the [unified settings app](https://github.com/reality2-roycdavies/cosmic-applet-settings):
+These applets can share one settings window through [COSMIC Extras](https://github.com/reality2-roycdavies/cosmic-applet-settings).
 
 | Applet | Description |
 |--------|-------------|
-| **[cosmic-applet-settings](https://github.com/reality2-roycdavies/cosmic-applet-settings)** | Unified settings app for the applet suite |
+| **[COSMIC Extras](https://github.com/reality2-roycdavies/cosmic-applet-settings)** | Settings for community applets |
 | **[cosmic-runkat](https://github.com/reality2-roycdavies/cosmic-runkat)** | Animated running cat CPU indicator for the panel |
 | **[cosmic-bing-wallpaper](https://github.com/reality2-roycdavies/cosmic-bing-wallpaper)** | Daily Bing wallpaper manager with auto-update |
 | **[cosmic-tailscale](https://github.com/reality2-roycdavies/cosmic-tailscale)** | Tailscale VPN status and control applet |
@@ -399,7 +386,7 @@ This is part of a suite of custom applets for the COSMIC desktop, configurable v
 
 ## License
 
-This project is licensed under the GPL-3.0 License - see the [LICENSE](LICENSE) file for details.
+This project uses the [MIT licence](LICENSE).
 
 ## Acknowledgments
 
